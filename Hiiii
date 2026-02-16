@@ -1,0 +1,94 @@
+--==============================
+-- FLY MOBILE LOOK DOWN
+--==============================
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.ResetOnSpawn = false
+
+-- MENU BUTTON
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0,60,0,60)
+toggle.Position = UDim2.new(0,20,0.5,-30)
+toggle.Text = "MENU"
+
+-- FRAME
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,220,0,180)
+frame.Position = UDim2.new(0.5,-110,0.5,-90)
+frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+frame.Visible = false
+frame.Active = true
+frame.Draggable = true
+
+toggle.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+end)
+
+-- FLY BUTTON
+local flyBtn = Instance.new("TextButton", frame)
+flyBtn.Size = UDim2.new(1,-20,0.25,0)
+flyBtn.Position = UDim2.new(0,10,0.3,0)
+flyBtn.Text = "BẬT BAY"
+
+-- SPEED
+local speedBox = Instance.new("TextBox", frame)
+speedBox.Size = UDim2.new(1,-20,0.25,0)
+speedBox.Position = UDim2.new(0,10,0.65,0)
+speedBox.Text = "Tốc độ = 60"
+
+--==============================
+-- FLY
+--==============================
+local flying = false
+local speed = 60
+local bv, bg
+
+function startFly()
+	local char = player.Character
+	local hum = char:WaitForChild("Humanoid")
+	local hrp = char:WaitForChild("HumanoidRootPart")
+
+	bv = Instance.new("BodyVelocity", hrp)
+	bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+
+	bg = Instance.new("BodyGyro", hrp)
+	bg.MaxTorque = Vector3.new(9e9,9e9,9e9)
+
+	while flying do
+		local cam = workspace.CurrentCamera
+		local moveDir = hum.MoveDirection
+
+		-- NHÌN CAMERA
+		local lookY = cam.CFrame.LookVector.Y
+
+		local y = 0
+		if lookY > 0.3 then
+			y = speed
+		elseif lookY < -0.3 then
+			y = -speed
+		end
+
+		bv.Velocity = Vector3.new(moveDir.X*speed, y, moveDir.Z*speed)
+		bg.CFrame = cam.CFrame
+
+		task.wait()
+	end
+
+	bv:Destroy()
+	bg:Destroy()
+end
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	flyBtn.Text = flying and "TẮT BAY" or "BẬT BAY"
+	if flying then startFly() end
+end)
+
+speedBox.FocusLost:Connect(function()
+	local num = tonumber(speedBox.Text:match("%d+"))
+	if num then
+		speed = num
+		speedBox.Text = "Tốc độ = "..num
+	end
+end)
